@@ -1,5 +1,7 @@
 # Accessibility Checker for Magento 2
 
+![Accessibility Checker for Magento 2](docs/images/hero.webp)
+
 Find and fix accessibility problems in your Magento store, for the **European Accessibility Act (EAA)** and
 **WCAG**. A free alternative to overlay widgets: instead of covering problems up, it shows you exactly where they
 are in your catalog and content, scans real storefront pages with [axe-core](https://github.com/dequelabs/axe-core),

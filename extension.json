@@ -67,7 +67,28 @@
         "hyva"
     ],
     "testedOn": "2.4.9",
-    "images": [],
+    "images": [
+        {
+            "src": "docs/images/hero.webp",
+            "alt": "Accessibility Checker for Magento 2: find and fix accessibility problems for the European Accessibility Act"
+        },
+        {
+            "src": "docs/images/content-scan.webp",
+            "alt": "Content scan finds images without alt text, empty links and other WCAG problems"
+        },
+        {
+            "src": "docs/images/page-scan.webp",
+            "alt": "Scan real storefront pages with axe-core from the admin"
+        },
+        {
+            "src": "docs/images/alt-text-fix.webp",
+            "alt": "Fill empty product image labels in one click"
+        },
+        {
+            "src": "docs/images/statement-page.webp",
+            "alt": "Create a draft accessibility statement page"
+        }
+    ],
     "documentation": "https://github.com/meetmage-extensions/magento2-module-accessibility-checker#readme",
     "status": "in-development"
 }
