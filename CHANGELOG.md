@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-26
+
 ### Added
 - Content scan of product image labels, product and category descriptions, CMS pages and blocks for 12 WCAG
   problems (alt text, link and button names, generic link text, heading order, iframe titles, table headers,
