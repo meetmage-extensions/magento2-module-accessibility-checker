@@ -1,0 +1,182 @@
+<?php
+/**
+ * Accessibility Checker report.
+ *
+ * @var \Magento\Backend\Block\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer
+ * @var \MeetMage\AccessibilityChecker\ViewModel\Report $view
+ */
+$view = $block->getData('view_model');
+$summary = $view->getSummary();
+$total = array_sum(array_column($summary, 'count'));
+$formKey = $escaper->escapeHtmlAttr($block->getFormKey());
+?>
+<div class="mm-a11y">
+    <p class="mm-a11y-intro">
+        <?= $escaper->escapeHtml(__(
+            'Checks your catalog and CMS content for common WCAG problems, and scans real storefront pages with '
+            . 'axe-core. Automated tests find many issues, but not all: test with a keyboard and a screen reader too.'
+        )) ?>
+    </p>
+
+    <div class="mm-a11y-actions">
+        <form method="post" action="<?= $escaper->escapeUrl($view->getActionUrl('scan')) ?>">
+            <input type="hidden" name="form_key" value="<?= /* @noEscape */ $formKey ?>"/>
+            <button type="submit" class="action-primary">
+                <span><?= $escaper->escapeHtml(__('Scan content now')) ?></span>
+            </button>
+        </form>
+        <a class="action-secondary" href="<?= $escaper->escapeUrl($view->getActionUrl('export')) ?>">
+            <?= $escaper->escapeHtml(__('Download CSV')) ?>
+        </a>
+        <a class="action-secondary" href="<?= $escaper->escapeUrl($view->getSettingsUrl()) ?>">
+            <?= $escaper->escapeHtml(__('Settings')) ?>
+        </a>
+    </div>
+    <?php if ($view->getLastScan()): ?>
+        <p class="mm-a11y-muted"><?= $escaper->escapeHtml(__('Last content scan: %1', $view->getLastScan())) ?></p>
+    <?php endif; ?>
+
+    <h2><?= $escaper->escapeHtml(__('Content issues (%1)', $total)) ?></h2>
+    <?php if (!$summary): ?>
+        <p><?= $escaper->escapeHtml($view->getLastScan()
+            ? __('No issues found in your catalog and CMS content.')
+            : __('Run the first content scan with the button above.')) ?></p>
+    <?php endif; ?>
+    <?php foreach ($summary as $row): ?>
+        <details class="mm-a11y-rule">
+            <summary>
+                <span class="mm-a11y-pill mm-a11y-<?= $escaper->escapeHtmlAttr($row['impact']) ?>">
+                    <?= $escaper->escapeHtml(ucfirst($row['impact'])) ?>
+                </span>
+                <strong><?= $escaper->escapeHtml($row['rule']) ?></strong>
+                <span class="mm-a11y-muted">WCAG <?= $escaper->escapeHtml($row['wcag']) ?></span>
+                <span class="mm-a11y-count"><?= (int) $row['count'] ?></span>
+            </summary>
+            <p><?= $escaper->escapeHtml($row['message']) ?></p>
+            <table class="data-grid">
+                <thead>
+                <tr>
+                    <th class="data-grid-th"><?= $escaper->escapeHtml(__('Where')) ?></th>
+                    <th class="data-grid-th"><?= $escaper->escapeHtml(__('Details')) ?></th>
+                    <th class="data-grid-th"><?= $escaper->escapeHtml(__('HTML')) ?></th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($view->getIssues($row['rule']) as $issue): ?>
+                    <tr>
+                        <td>
+                            <?php $edit = $view->getEditUrl($issue); ?>
+                            <?= $escaper->escapeHtml($view->getSourceLabel((string) $issue['source'])) ?>:
+                            <?php if ($edit): ?>
+                                <a href="<?= $escaper->escapeUrl($edit) ?>" target="_blank">
+                                    <?= $escaper->escapeHtml($issue['label'] ?: '#' . $issue['entity_id']) ?>
+                                </a>
+                            <?php else: ?>
+                                <?= $escaper->escapeHtml((string) $issue['label']) ?>
+                            <?php endif; ?>
+                            <?php if ((int) $issue['store_id'] > 0): ?>
+                                <span class="mm-a11y-muted">
+                                    (<?= $escaper->escapeHtml(__('store view %1', $issue['store_id'])) ?>)
+                                </span>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= $escaper->escapeHtml((string) $issue['message']) ?></td>
+                        <td><code><?= $escaper->escapeHtml((string) $issue['snippet']) ?></code></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+            <?php if ($row['count'] > 50): ?>
+                <p class="mm-a11y-muted"><?= $escaper->escapeHtml(__('Showing 50; download the CSV for all.')) ?></p>
+            <?php endif; ?>
+            <?php if ($row['rule'] === 'product-image-label'): ?>
+                <form method="post" action="<?= $escaper->escapeUrl($view->getActionUrl('fixlabels')) ?>"
+                      class="mm-a11y-fix">
+                    <input type="hidden" name="form_key" value="<?= /* @noEscape */ $formKey ?>"/>
+                    <button type="submit" class="action-secondary" id="mm-a11y-fix-labels"
+                            data-confirm="<?= $escaper->escapeHtmlAttr(__(
+                                'Fill every empty product image label (default scope) with the product name? '
+                                . 'Existing labels are not changed.'
+                            )) ?>">
+                        <span><?= $escaper->escapeHtml(__('Fill empty labels with the product name')) ?></span>
+                    </button>
+                    <?= /* @noEscape */ $secureRenderer->renderEventListenerAsTag(
+                        'onclick',
+                        'return confirm(this.dataset.confirm);',
+                        '#mm-a11y-fix-labels'
+                    ) ?>
+                    <span class="mm-a11y-muted"><?= $escaper->escapeHtml(__(
+                        'A good start; a short description of what each image shows is better.'
+                    )) ?></span>
+                </form>
+            <?php endif; ?>
+        </details>
+    <?php endforeach; ?>
+
+    <h2><?= $escaper->escapeHtml(__('Page scans (axe-core)')) ?></h2>
+    <?php if (!$view->isPageScanEnabled()): ?>
+        <p><?= $escaper->escapeHtml(__('Page scans are switched off in the settings.')) ?></p>
+    <?php else: ?>
+        <p><?= $escaper->escapeHtml(__(
+            'Opens the page in a new tab, checks it against WCAG 2.0, 2.1 and 2.2 A/AA rules and saves the result '
+            . 'here. Reload this page to see it. Only you can start a scan: the link is signed and expires '
+            . 'after an hour.'
+        )) ?></p>
+        <ul class="mm-a11y-pages">
+            <?php foreach ($view->getScanPages() as $label => $path): ?>
+                <li>
+                    <a href="<?= $escaper->escapeUrl($view->getStartScanUrl($path)) ?>" target="_blank"
+                       rel="noopener"><?= $escaper->escapeHtml(__('Scan: %1', $label)) ?></a>
+                    <span class="mm-a11y-muted"><?= $escaper->escapeHtml($path) ?></span>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+        <?php foreach ($view->getPageScans() as $scan): ?>
+            <details class="mm-a11y-rule">
+                <summary>
+                    <strong><?= $escaper->escapeHtml((string) $scan['url']) ?></strong>
+                    <span class="mm-a11y-muted"><?= $escaper->escapeHtml((string) $scan['created_at']) ?></span>
+                    <span class="mm-a11y-count"><?= $escaper->escapeHtml(__(
+                        '%1 failed rule(s), %2 element(s), %3 to check by hand',
+                        $scan['violation_count'],
+                        $scan['node_count'],
+                        $scan['incomplete_count']
+                    )) ?></span>
+                </summary>
+                <?php foreach ($scan['violations'] as $violation): ?>
+                    <div class="mm-a11y-violation">
+                        <?php $impact = (string) $violation['impact']; ?>
+                        <span class="mm-a11y-pill mm-a11y-<?= $escaper->escapeHtmlAttr($impact) ?>">
+                            <?= $escaper->escapeHtml(ucfirst((string) $violation['impact'])) ?>
+                        </span>
+                        <strong><?= $escaper->escapeHtml((string) $violation['help']) ?></strong>
+                        (<?= (int) $violation['count'] ?>)
+                        <?php if (!empty($violation['helpUrl'])): ?>
+                            <a href="<?= $escaper->escapeUrl((string) $violation['helpUrl']) ?>" target="_blank"
+                               rel="noopener noreferrer"><?= $escaper->escapeHtml(__('How to fix')) ?></a>
+                        <?php endif; ?>
+                        <ul>
+                            <?php foreach ($violation['nodes'] as $node): ?>
+                                <li><code><?= $escaper->escapeHtml((string) $node['html']) ?></code></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endforeach; ?>
+            </details>
+        <?php endforeach; ?>
+    <?php endif; ?>
+
+    <h2><?= $escaper->escapeHtml(__('Accessibility statement')) ?></h2>
+    <p><?= $escaper->escapeHtml(__(
+        'The European Accessibility Act asks online stores to publish an accessibility statement. Fill in the '
+        . 'statement settings, then create a draft page (disabled) to review before you publish it.'
+    )) ?></p>
+    <form method="post" action="<?= $escaper->escapeUrl($view->getActionUrl('statement')) ?>">
+        <input type="hidden" name="form_key" value="<?= /* @noEscape */ $formKey ?>"/>
+        <button type="submit" class="action-secondary">
+            <span><?= $escaper->escapeHtml(__('Create draft statement page')) ?></span>
+        </button>
+    </form>
+</div>

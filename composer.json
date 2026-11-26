@@ -1,0 +1,70 @@
+{
+    "name": "meetmage/module-accessibility-checker",
+    "description": "Find and fix accessibility problems in Magento 2 for the European Accessibility Act and WCAG: alt text, links, buttons, headings, forms, axe-core page scans and an accessibility statement.",
+    "type": "magento2-module",
+    "license": "MIT",
+    "keywords": [
+        "magento2",
+        "magento",
+        "adobe-commerce",
+        "hyva",
+        "accessibility",
+        "a11y",
+        "wcag",
+        "eaa",
+        "european-accessibility-act",
+        "axe-core",
+        "alt-text"
+    ],
+    "authors": [
+        {
+            "name": "Meet Shekhat",
+            "email": "meetshekhat1988@gmail.com",
+            "homepage": "https://meetshekhat.com"
+        }
+    ],
+    "homepage": "https://github.com/meetmage-extensions/magento2-module-accessibility-checker",
+    "support": {
+        "issues": "https://github.com/meetmage-extensions/magento2-module-accessibility-checker/issues",
+        "source": "https://github.com/meetmage-extensions/magento2-module-accessibility-checker"
+    },
+    "require": {
+        "php": "~8.1.0||~8.2.0||~8.3.0||~8.4.0||~8.5.0",
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "magento/framework": "^103.0",
+        "magento/module-backend": "*",
+        "magento/module-catalog": "*",
+        "magento/module-cms": "*",
+        "magento/module-config": "*",
+        "magento/module-store": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5",
+        "phpstan/phpstan": "^1.12",
+        "bitexpert/phpstan-magento": "^0.32",
+        "phpstan/extension-installer": "^1.4"
+    },
+    "autoload": {
+        "files": [
+            "src/registration.php"
+        ],
+        "psr-4": {
+            "MeetMage\\AccessibilityChecker\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "MeetMage\\AccessibilityChecker\\Test\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "magento/composer-dependency-version-audit-plugin": false,
+            "magento/magento-composer-installer": false,
+            "phpstan/extension-installer": true,
+            "laminas/laminas-dependency-plugin": false
+        }
+    }
+}

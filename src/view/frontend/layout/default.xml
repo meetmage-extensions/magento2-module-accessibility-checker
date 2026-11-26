@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <!-- Empty on every page view except an admin-started accessibility scan (signed token in the URL).
+             MeetMageA11yScanRunner = MeetMage\AccessibilityChecker\ViewModel\ScanRunner (etc/di.xml). -->
+        <referenceContainer name="before.body.end">
+            <block name="meetmage.a11y.scanner" template="MeetMage_AccessibilityChecker::scanner.phtml"
+                   ifconfig="meetmage_accessibilitychecker/page_scan/enabled">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">MeetMageA11yScanRunner</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

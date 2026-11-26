@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- Short names for the view models (used in layout XML) -->
+    <virtualType name="MeetMageA11yReport" type="MeetMage\AccessibilityChecker\ViewModel\Report"/>
+    <virtualType name="MeetMageA11yScanRunner" type="MeetMage\AccessibilityChecker\ViewModel\ScanRunner"/>
+
+    <virtualType name="MeetMageA11yScannerProxy" type="MeetMage\AccessibilityChecker\Model\ContentScanner\Proxy"/>
+
+    <!-- CLI: bin/magento meetmage:a11y:scan (the scanner loads only when the command runs) -->
+    <type name="MeetMage\AccessibilityChecker\Console\Command\ScanCommand">
+        <arguments>
+            <argument name="scanner" xsi:type="object">MeetMageA11yScannerProxy</argument>
+            <argument name="store" xsi:type="object">MeetMage\AccessibilityChecker\Model\IssueStore\Proxy</argument>
+        </arguments>
+    </type>
+    <virtualType name="MeetMageA11yScanCommand" type="MeetMage\AccessibilityChecker\Console\Command\ScanCommand"/>
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="meetmage_a11y_scan" xsi:type="object">MeetMageA11yScanCommand</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

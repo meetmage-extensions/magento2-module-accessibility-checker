@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="meetmage" translate="label" sortOrder="400">
+            <label>MeetMage</label>
+        </tab>
+        <section id="meetmage_accessibilitychecker" translate="label" sortOrder="40" showInDefault="1">
+            <class>separator-top</class>
+            <label>Accessibility Checker</label>
+            <tab>meetmage</tab>
+            <resource>MeetMage_AccessibilityChecker::config</resource>
+            <group id="general" translate="label comment" sortOrder="10" showInDefault="1">
+                <label>Content Scan</label>
+                <comment><![CDATA[The report is under Content &gt; Elements &gt; Accessibility Checker.]]></comment>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Weekly Scan</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Scans your content every Monday night by cron. You can also scan from the report or
+                        with bin/magento meetmage:a11y:scan.</comment>
+                </field>
+                <field id="sources" translate="label" type="multiselect" sortOrder="20" showInDefault="1">
+                    <label>Content to Check</label>
+                    <source_model>MeetMage\AccessibilityChecker\Model\Source\ContentSources</source_model>
+                    <can_be_empty>1</can_be_empty>
+                </field>
+            </group>
+            <group id="page_scan" translate="label" sortOrder="20" showInDefault="1">
+                <label>Page Scans (axe-core)</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Allow Page Scans</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>axe-core only loads when an admin opens a page from the report with a signed link;
+                        shoppers never load it.</comment>
+                </field>
+                <field id="extra_urls" translate="label comment" type="textarea" sortOrder="20" showInDefault="1">
+                    <label>Extra Pages to Offer</label>
+                    <comment>Storefront paths, one per line, e.g. /contact or /customer/account/create/</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+            <group id="statement" translate="label comment" sortOrder="30" showInDefault="1">
+                <label>Accessibility Statement</label>
+                <comment>Used to create the draft statement page from the report. Review the page, ideally with
+                    a legal advisor, before you publish it.</comment>
+                <field id="company" translate="label" type="text" sortOrder="10" showInDefault="1">
+                    <label>Company Name</label>
+                </field>
+                <field id="standard" translate="label" type="select" sortOrder="20" showInDefault="1">
+                    <label>Standard</label>
+                    <source_model>MeetMage\AccessibilityChecker\Model\Source\Standard</source_model>
+                </field>
+                <field id="status" translate="label" type="select" sortOrder="30" showInDefault="1">
+                    <label>Conformance Status</label>
+                    <source_model>MeetMage\AccessibilityChecker\Model\Source\Status</source_model>
+                </field>
+                <field id="known_issues" translate="label comment" type="textarea" sortOrder="40" showInDefault="1">
+                    <label>Known Limitations</label>
+                    <comment>One per line, e.g. "Some older product videos have no captions."</comment>
+                </field>
+                <field id="email" translate="label" type="text" sortOrder="50" showInDefault="1">
+                    <label>Contact Email</label>
+                    <validate>validate-email</validate>
+                </field>
+                <field id="phone" translate="label" type="text" sortOrder="60" showInDefault="1">
+                    <label>Contact Phone</label>
+                </field>
+                <field id="authority" translate="label comment" type="text" sortOrder="70" showInDefault="1">
+                    <label>Enforcement Authority</label>
+                    <comment>The national authority customers can contact, if you want to name it.</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

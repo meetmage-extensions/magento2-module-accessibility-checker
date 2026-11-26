@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="meetmage_a11y_issue" resource="default" engine="innodb"
+           comment="MeetMage Accessibility Checker: content issues from the last scan">
+        <column xsi:type="int" name="issue_id" unsigned="true" nullable="false" identity="true" comment="Issue ID"/>
+        <column xsi:type="varchar" name="source" nullable="false" length="32"
+                comment="product_image, product, category, cms_page or cms_block"/>
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" default="0" comment="Entity ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" default="0" comment="Store ID"/>
+        <column xsi:type="varchar" name="field" nullable="true" length="64" comment="Field, e.g. description"/>
+        <column xsi:type="varchar" name="label" nullable="true" length="255" comment="Entity name or identifier"/>
+        <column xsi:type="varchar" name="rule" nullable="false" length="64" comment="Rule code"/>
+        <column xsi:type="varchar" name="impact" nullable="false" length="16" comment="Impact"/>
+        <column xsi:type="varchar" name="wcag" nullable="true" length="16" comment="WCAG success criterion"/>
+        <column xsi:type="text" name="message" nullable="true" comment="What is wrong"/>
+        <column xsi:type="text" name="snippet" nullable="true" comment="HTML snippet"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP"
+                comment="Found at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="issue_id"/>
+        </constraint>
+        <index referenceId="MEETMAGE_A11Y_ISSUE_RULE" indexType="btree">
+            <column name="rule"/>
+        </index>
+        <index referenceId="MEETMAGE_A11Y_ISSUE_SOURCE" indexType="btree">
+            <column name="source"/>
+        </index>
+    </table>
+    <table name="meetmage_a11y_page_scan" resource="default" engine="innodb"
+           comment="MeetMage Accessibility Checker: axe-core page scan results">
+        <column xsi:type="int" name="scan_id" unsigned="true" nullable="false" identity="true" comment="Scan ID"/>
+        <column xsi:type="text" name="url" nullable="false" comment="Scanned URL"/>
+        <column xsi:type="int" name="violation_count" unsigned="true" nullable="false" default="0"
+                comment="Violated rules"/>
+        <column xsi:type="int" name="node_count" unsigned="true" nullable="false" default="0"
+                comment="Affected elements"/>
+        <column xsi:type="int" name="incomplete_count" unsigned="true" nullable="false" default="0"
+                comment="Rules that need manual review"/>
+        <column xsi:type="int" name="pass_count" unsigned="true" nullable="false" default="0" comment="Passed rules"/>
+        <column xsi:type="mediumtext" name="violations" nullable="true" comment="Violations (JSON)"/>
+        <column xsi:type="varchar" name="axe_version" nullable="true" length="16" comment="axe-core version"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP"
+                comment="Scanned at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="scan_id"/>
+        </constraint>
+    </table>
+</schema>

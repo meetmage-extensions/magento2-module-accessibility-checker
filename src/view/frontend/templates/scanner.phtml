@@ -1,0 +1,112 @@
+<?php
+/**
+ * Accessibility page scan (MeetMage Accessibility Checker).
+ *
+ * Only rendered when an admin opened this page from the Accessibility Checker report (signed token in
+ * the URL). Loads the bundled axe-core, checks the page against WCAG 2.0, 2.1 and 2.2 A/AA rules, sends
+ * the result to the store and shows a small summary. Plain JavaScript, so it works on Luma and Hyvä.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer
+ */
+
+/** @var \MeetMage\AccessibilityChecker\ViewModel\ScanRunner $viewModel */
+$viewModel = $block->getData('view_model');
+if (!$viewModel->isActive()) {
+    return;
+}
+
+$script = <<<'JS'
+(function () {
+    var cfg = __A11Y_CONFIG__;
+    if (!window.fetch || !window.JSON) {
+        return;
+    }
+    var TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+    var pageUrl = (function () {
+        var u = new URL(location.href);
+        u.searchParams.delete('mm_a11y_scan');
+        return u.toString();
+    })();
+
+    function panel(html) {
+        var box = document.getElementById('mm-a11y-panel');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'mm-a11y-panel';
+            box.setAttribute('role', 'status');
+            box.style.cssText = 'position:fixed;z-index:2147483647;right:16px;bottom:16px;max-width:380px;'
+                + 'max-height:60vh;overflow:auto;background:#fff;color:#111827;border:2px solid #1d4ed8;'
+                + 'border-radius:8px;padding:14px 16px;font:14px/1.4 Arial,sans-serif;'
+                + 'box-shadow:0 10px 30px rgba(0,0,0,.25)';
+            document.body.appendChild(box);
+        }
+        box.innerHTML = html;
+    }
+
+    function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+            return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+        });
+    }
+
+    function run() {
+        panel('<strong>Accessibility scan</strong><br>Checking this page…');
+        window.axe.run(document, {runOnly: {type: 'tag', values: TAGS}, resultTypes: ['violations']})
+            .then(function (r) {
+                var nodes = 0;
+                var violations = r.violations.map(function (v) {
+                    nodes += v.nodes.length;
+                    return {
+                        id: v.id, impact: v.impact, help: v.help, helpUrl: v.helpUrl,
+                        tags: v.tags.filter(function (t) { return /^wcag/.test(t); }),
+                        count: v.nodes.length,
+                        nodes: v.nodes.slice(0, 10).map(function (n) {
+                            return {target: String(n.target), html: String(n.html).slice(0, 300),
+                                summary: String(n.failureSummary || '').slice(0, 400)};
+                        })
+                    };
+                });
+                var body = JSON.stringify({token: cfg.token, url: pageUrl, version: window.axe.version,
+                    violations: violations, incomplete: r.incomplete.length, passes: r.passes.length});
+                return fetch(cfg.collect, {method: 'POST', credentials: 'same-origin',
+                    headers: {'Content-Type': 'application/json'}, body: body})
+                    .then(function (res) {
+                        var list = violations.slice(0, 8).map(function (v) {
+                            return '<li>' + esc(v.help) + ' (' + v.count + ')</li>';
+                        }).join('');
+                        panel('<strong>Accessibility scan finished</strong><br>' + violations.length
+                            + ' rule(s) failed on ' + nodes + ' element(s); ' + r.incomplete.length
+                            + ' need a manual check.'
+                            + (list ? '<ul style="margin:8px 0 0 18px">' + list + '</ul>' : '')
+                            + '<p style="margin:8px 0 0">' + (res.ok ? 'Saved. See the full report in the admin '
+                            + '(Content &gt; Accessibility Checker).' : 'The result could not be saved; the scan '
+                            + 'link may have expired.') + '</p>');
+                    });
+            })
+            .catch(function (e) {
+                panel('<strong>Accessibility scan failed</strong><br>' + esc(e && e.message ? e.message : e));
+            });
+    }
+
+    function start() {
+        // Give Alpine.js / Knockout time to render dynamic parts of the page first.
+        setTimeout(function () {
+            var s = document.createElement('script');
+            s.src = cfg.axe;
+            s.onload = run;
+            s.onerror = function () { panel('<strong>Accessibility scan</strong><br>axe-core could not be loaded.'); };
+            document.head.appendChild(s);
+        }, 1500);
+    }
+
+    if (document.readyState === 'complete') {
+        start();
+    } else {
+        window.addEventListener('load', start);
+    }
+})();
+JS;
+$script = str_replace('__A11Y_CONFIG__', $viewModel->getConfigJson(), $script);
+?>
+<?= /* @noEscape */ $secureRenderer->renderTag('script', [], $script, false) ?>

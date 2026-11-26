@@ -1,0 +1,41 @@
+{
+    "meetmage_a11y_issue": {
+        "column": {
+            "issue_id": true,
+            "source": true,
+            "entity_id": true,
+            "store_id": true,
+            "field": true,
+            "label": true,
+            "rule": true,
+            "impact": true,
+            "wcag": true,
+            "message": true,
+            "snippet": true,
+            "created_at": true
+        },
+        "index": {
+            "MEETMAGE_A11Y_ISSUE_RULE": true,
+            "MEETMAGE_A11Y_ISSUE_SOURCE": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "meetmage_a11y_page_scan": {
+        "column": {
+            "scan_id": true,
+            "url": true,
+            "violation_count": true,
+            "node_count": true,
+            "incomplete_count": true,
+            "pass_count": true,
+            "violations": true,
+            "axe_version": true,
+            "created_at": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

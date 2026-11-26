@@ -1,0 +1,73 @@
+/* MeetMage Accessibility Checker: admin report */
+.mm-a11y {
+    max-width: 1200px;
+}
+.mm-a11y h2 {
+    font-size: 18px;
+    margin: 28px 0 10px;
+}
+.mm-a11y-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 12px 0;
+}
+.mm-a11y-muted {
+    color: #6b7280;
+    font-size: 12px;
+}
+.mm-a11y-rule {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    padding: 10px 14px;
+}
+.mm-a11y-rule summary {
+    cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+.mm-a11y-count {
+    margin-left: auto;
+    font-weight: 600;
+}
+.mm-a11y-pill {
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 10px;
+}
+.mm-a11y-critical {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.mm-a11y-serious {
+    background: #ffedd5;
+    color: #9a3412;
+}
+.mm-a11y-moderate {
+    background: #fef3c7;
+    color: #92400e;
+}
+.mm-a11y-minor {
+    background: #e5e7eb;
+    color: #374151;
+}
+.mm-a11y-rule code {
+    word-break: break-all;
+    font-size: 12px;
+}
+.mm-a11y-fix {
+    margin-top: 10px;
+}
+.mm-a11y-pages li {
+    margin: 4px 0;
+}
+.mm-a11y-violation {
+    border-top: 1px solid #f3f4f6;
+    padding: 8px 0;
+}
